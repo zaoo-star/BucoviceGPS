@@ -1942,8 +1942,8 @@ function modalConfirmCancel(){
 
 // Verze a čas sestavení — ať je vždycky poznat, jestli appka běží na aktuálním kódu.
 // Když po nahrání nové verze vidíš staré datum, appka servíruje starý soubor (cache/GitHub).
-const APP_VERSION = '22.6';
-const APP_BUILD = '26.11.2026 20:30';
+const APP_VERSION = '22.7';
+const APP_BUILD = '02.12.2026 05:00';
 
 const STORAGE_KEY_LEGACY = 'bucovice_landlord_v9';   // původní klíč Bučovic — zachováme, ať nikdo nepřijde o rozehranou hru
 // Klíč pro uložený svět. Bučovice zůstávají na původním klíči (zpětná kompatibilita),
@@ -6598,6 +6598,7 @@ const MISTO_SADY = [
 
 let MISTA = {};          // id → {id, nazev, sada, lat, lng, typ, ulice}
 let mistaStav = 'nic';   // nic | stahuji | hotovo | chyba
+const MISTA_VERZE = 2;   // 22.7: zvýšení vynutí jedno nové stažení u všech (dřív se mohl seznam uříznout)
 // Ruční úpravy dat z OpenStreetMap. ID najdeš v adminu (Sbírka míst → seznam).
 //   skryt:   ['m_node123']                      — duplicity, zrušená místa
 //   jmena:   { 'm_node123':'Kaplička u policie' } — přejmenování nesrozumitelných jmen
@@ -6642,7 +6643,9 @@ function nactiMistaZPameti(){
     const ulozeno = JSON.parse(localStorage.getItem('bp_mista_' + (CITY?.id || 'buc')) || 'null');
     if(ulozeno && ulozeno.mista && Object.keys(ulozeno.mista).length){
       MISTA = upravMista(ulozeno.mista); mistaStav = 'hotovo';
-      mistaStaraData = Object.values(MISTA).some(m => !('typ' in m));
+      // obnovit: stará data bez popisků, uložená před 22.7 (mohla být uříznutá na 2000), nebo starší než týden
+      mistaStaraData = Object.values(MISTA).some(m => !('typ' in m)) || (ulozeno.v || 1) < MISTA_VERZE
+        || !ulozeno.kdy || Date.now() - ulozeno.kdy > 7 * 86400000;
     }
   } catch(e){}
 }
@@ -6670,7 +6673,7 @@ async function stahniMista(){
     // Boží muka, křížky a kapličky v OSM často jméno nemají — dřív v sbírce chyběly úplně.
     `node["historic"~"^(wayside_shrine|wayside_cross)$"](around:${r},${stred[0]},${stred[1]});` +
     `nwr["building"="chapel"](around:${r},${stred[0]},${stred[1]});` +
-    `);out center 2000;`;
+    `);out center 8000;`;   // 22.7: dřív 2000 — když v okolí přibylo pojmenovaných věcí, zbytek se uřízl (chyběla gymnázium, školka)
   const servery = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
   for(const server of servery){
     try {
@@ -6699,10 +6702,15 @@ async function stahniMista(){
                      typ: mistoTyp(t), ulice: ulice.slice(0, 60) };
       });
       if(Object.keys(nova).length < 3) continue;
+      // Neúplná odpověď (server přetížený, odpověď uříznutá) nesmí místa ze sbírky smazat:
+      // co jsme měli a v nové odpovědi chybí, si necháme. Zmizí jen to, co správce skryje.
+      const stara = meliJsme ? MISTA : {};
+      const chybi = Object.keys(stara).filter(id => !nova[id] && !String(id).startsWith('m_vlastni'));
+      if(chybi.length) chybi.forEach(id => { nova[id] = stara[id]; });
       MISTA = upravMista(nova); mistaStav = 'hotovo'; mistaStaraData = false;
       mistoPopisCache = {};
       try { localStorage.setItem('bp_mista_' + (CITY?.id || 'buc'),
-        JSON.stringify({ kdy: Date.now(), mista: MISTA })); } catch(e){}
+        JSON.stringify({ kdy: Date.now(), v: MISTA_VERZE, mista: MISTA })); } catch(e){}
       safeCall(() => renderDaily());
       safeCall(() => renderMistaMarkery());
   safeCall(() => renderSkladMarker());
@@ -15595,6 +15603,7 @@ const PODKLADY = [
 let podkladIndex = 0;
 let podkladVrstva = null;
 
+let podkladZpetTimer = null;
 let mapaVypadekHlasena = false;   // upozornění na výpadek mapy jen jednou (dřív chyběla deklarace → pád)
 function nastavPodklad(index){
   if(!map || index >= PODKLADY.length) return;
@@ -15616,13 +15625,20 @@ function nastavPodklad(index){
 
   // Když se dlaždice nedaří načíst opakovaně, zkusíme dalšího poskytovatele.
   // Jednotlivé chyby ignorujeme, ty se stávají běžně při slabém signálu.
-  let chyb = 0;
+  // 22.7: dřív stačilo 8 chyb kdykoli během hraní — na slabém signálu hra přeskočila na
+  // záložní mapu (Esri, bez chodníků a cest) a zůstala na ní až do restartu. Eva to viděla
+  // tři dny. Teď se přepíná, jen když poskytovatel opravdu nefunguje (chyb je víc než
+  // načtených dlaždic), a ze zálohy se hra po 10 minutách zkusí vrátit na hlavní mapu.
+  let chyb = 0, nacteno = 0;
+  podkladVrstva.on('tileload', () => { nacteno++; });
   podkladVrstva.on('tileerror', () => {
     chyb++;
-    if(chyb >= 8 && podkladIndex === index){
+    if(chyb >= 8 && chyb > nacteno * 2 && podkladIndex === index){
       if(index + 1 < PODKLADY.length){
-        zapisChybu(`Podklad mapy ${index} selhal (${chyb} dlaždic), přepínám na ${index + 1}`, 'mapa');
+        zapisChybu(`Podklad mapy ${index} selhal (${chyb} chyb, ${nacteno} načteno), přepínám na ${index + 1}`, 'mapa');
         nastavPodklad(index + 1);
+        clearTimeout(podkladZpetTimer);
+        podkladZpetTimer = setTimeout(() => { if(podkladIndex > 0) nastavPodklad(0); }, 10 * 60 * 1000);
       } else if(!mapaVypadekHlasena){
         // Došly všechny zdroje dlaždic. Bez upozornění vypadá prázdná mapa jako chyba
         // ve hře, přitom jde skoro vždycky o síť.
@@ -22534,6 +22550,10 @@ function zkontrolujDataZmen(){
 }
 
 const ZMENY = [
+  { verze:'22.7', datum:'2026-12-02', body:[
+    ['oprava','🗺️ Mapa už při slabém signálu nepřeskočí natrvalo na náhradní podklad bez chodníků a cest. Kdyby přece jen musela, za 10 minut se sama vrátí na normální mapu.'],
+    ['oprava','📍 Sbírka míst: když server pošle neúplný seznam, místa ze sbírky (třeba gymnázium nebo školka) už nezmizí. Chybějící místa se vrátí při dalším načtení.'],
+  ]},
   { verze:'22.6', datum:'2026-11-26', body:[
     ['oprava','🤝 Vděčný nájemník (komu jsi vyhověl) teď opravdu zaplatí vyšší nájem — po dobu vděčnosti až o 15 % víc, než by unesl jinak, a neodstěhuje se. Dřív slíbil, že zdražení vydrží, ale zaplatil stejně jen svou hranici. Díky, Evo!'],
   ]},
