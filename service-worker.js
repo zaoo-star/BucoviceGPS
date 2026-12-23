@@ -8,14 +8,14 @@
 //    zaseknout na staré verzi hry. Zaseknutí na staré verzi bylo příčinou toho, že staré
 //    klienty přepisovaly data ostatním i po nasazení oprav.
 // 2) Samotná hra se bere VŽDY nejdřív ze sítě. Do cache se sáhne, jen když není signál.
-const VERZE = '2.6';
+const VERZE = '22.8';
 const CACHE = 'bucpoly-v' + VERZE;
 
 // Vlastní soubory.
 const SOUBORY = [
   './',
   './index.html',
-  './manifest.json',
+  './manifest.json', './leaflet-228.js','./leaflet-228.css',
   './icon-192.png',
   './icon-512.png'
 ];
@@ -50,7 +50,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
     const klice = await caches.keys();
-    await Promise.all(klice.filter(k => k !== CACHE).map(k => caches.delete(k)));
+    await Promise.all(klice.filter(k => k.startsWith('bucpoly-v') && k !== CACHE).map(k => caches.delete(k)));
     await self.clients.claim();
   })());
 });
@@ -70,7 +70,7 @@ self.addEventListener('fetch', (e) => {
   // Mapové dlaždice se NESMÍ cachovat — pravidla poskytovatelů to zakazují a je to
   // přesně ten důvod, proč nás OpenStreetMap zablokoval. `cartocdn` a `openstreetmap.fr`
   // jsou nové zdroje dlaždic, `tile.` pokrývá zbytek.
-  const zivaData = /firebaseio|googleapis|overpass|cartocdn|basemaps|openstreetmap|tile\./.test(url.hostname + url.pathname);
+  const zivaData = /firebasedatabase|firebaseio|googleapis|overpass|cartocdn|basemaps|openstreetmap|tile\./.test(url.hostname + url.pathname);
   if (zivaData) return;
 
   const cizi = url.origin !== self.location.origin;
