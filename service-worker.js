@@ -8,7 +8,7 @@
 //    zaseknout na staré verzi hry. Zaseknutí na staré verzi bylo příčinou toho, že staré
 //    klienty přepisovaly data ostatním i po nasazení oprav.
 // 2) Samotná hra se bere VŽDY nejdřív ze sítě. Do cache se sáhne, jen když není signál.
-const VERZE = '22.8';
+const VERZE = '22.9';
 const CACHE = 'bucpoly-v' + VERZE;
 
 // Vlastní soubory.

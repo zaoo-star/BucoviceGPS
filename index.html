@@ -1607,7 +1607,47 @@
 #mestod[data-page="0"] article .mr button{font-size:clamp(11px,3.2vw,14px)}
 #mestod .swatches .paint{line-height:1}
 
-#mestod .sealed{background:#96bcb3} #mestod[data-page="3"] img{max-height:160px;object-fit:contain}</style></head>
+#mestod .sealed{background:#96bcb3} #mestod[data-page="3"] img{max-height:160px;object-fit:contain}</style><style>#mestod,#cityPreview{color-scheme:dark;--pine:var(--text);--line:var(--border);--green:var(--accent);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);border:1px solid var(--border);padding:0 12px 12px}
+#mestod::backdrop,#cityPreview::backdrop{background:#000a;backdrop-filter:none}
+#mestod header{background:var(--panel);box-shadow:none;border-bottom:1px solid var(--border)}
+#mestod header h2,#mestod h3{color:var(--text);font:700 18px/1.3 inherit;font-family:inherit;font-size:17px;letter-spacing:0}
+#mestod header small,#mestod small{color:var(--muted)}
+#mestod header .mr>b{color:var(--accent);background:var(--panel2);border-radius:8px}
+#mestod header .mr>b:before{display:none}
+#mestod article{background:var(--panel);border:1px solid var(--border);box-shadow:none;border-radius:13px;padding:13px}
+#mestod p,#cityPreview p,#cityPreview .where{color:#adb6c5;font-size:13px;margin:7px 0}
+#mestod button,#mestod [data-act=apply],#cityPreview button{font:600 14px/1.25 system-ui;background:var(--accent);color:#082312;border:0;border-radius:9px;min-height:40px;padding:9px;box-shadow:none;cursor:pointer}
+#mestod button.soft,#mestod button.exit,#mestod select,#cityPreview select,#cityPreview .cityLine button{background:var(--panel2);color:var(--text);border:1px solid var(--border);box-shadow:none;border-radius:9px;font:600 13px system-ui}
+#mestod button.exit,#cityPreview .cityLine button{font-size:21px;padding:0;width:38px}
+#mestod nav button,#mestod nav button.soft{border:0;background:#4ade801c;color:var(--accent);font-size:clamp(10px,2.95vw,13px);padding:7px 0}
+#mestod nav button.soft{background:none;color:#a6aebd}
+#mestod button.link,#mestod button.mapLink,#mestod a{color:var(--accent2);background:none;box-shadow:none;padding:0;text-align:left;font-size:13px}
+#mestod .scene,#mestod .roomScene{background:radial-gradient(ellipse,#344253,var(--panel2) 76%);border:1px solid var(--border);border-radius:10px}
+#mestod button.paint{background:none;padding:3px;box-shadow:none;min-height:0}
+#mestod button.paint.picked{outline:2px solid var(--accent)}
+#mestod .furnishing strong,#mestod .photoStrip small,#mestod .stage{color:var(--accent);background:var(--panel2);padding:5px 8px;border-radius:7px;font-size:12px}
+#mestod .photoStrip{border-radius:9px;box-shadow:inset 0 0 0 1000px #0f111541}
+#mestod progress,#mestod progress::-webkit-progress-bar{background:var(--border);margin:7px 0 0;height:7px}
+#mestod progress::-webkit-progress-value{background:var(--accent)}
+#mestod progress::-webkit-progress-bar{margin:0}
+#mestod .wide,#cityPreview .wide,#cityPreview select{width:100%;margin:4px 0;min-height:40px}
+#mestod .cityLine,#cityPreview .cityLine{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#mestod .benefit,#cityPreview .benefit{padding:10px;background:#4ade8010;border-left:3px solid var(--accent);color:var(--accent);border-radius:5px;font-weight:600;font-size:13px}
+.benefit summary{cursor:pointer}
+.benefit .cityLine{color:var(--text);margin-top:5px;font-weight:400}
+#cityPreview{margin:auto;width:min(480px,97vw);max-width:99vw;max-height:96dvh;border-radius:14px;padding:12px;overscroll-behavior:contain}
+#cityPreview .cityMap{height:clamp(230px,42dvh,460px);background:#313b48;border-radius:10px;isolation:isolate}
+#cityPreview button:disabled{opacity:.6}
+#cityPreview .wide{margin-top:12px}
+.leaflet-container .mestobod{background:#171a21;color:white;border:2px solid #4ade80;box-shadow:0 2px 6px #0006}
+#mestod header output{background:var(--gold);color:#171a21;border-radius:8px}
+#mestod[data-page="0"] article p:first-of-type{min-height:0}
+#mestod[data-page="0"] article p:last-of-type{padding-right:0}
+#mestod[data-page="0"] article .mr{margin-bottom:0}
+#mestod[data-page="0"] article .mr button{min-width:100px}
+.cityPin:after{content:"";position:absolute;left:10px;bottom:-12px;border:5px solid transparent;border-top:8px solid var(--accent)}
+
+</style></head>
 <body>
 
 <div id="pcBlock" style="display:none;position:fixed;inset:0;z-index:99999;background:#0f1115;color:#e5e7eb;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;">
@@ -1930,7 +1970,150 @@ const Mesto=(()=>{
  ['🛠️','Společná dílna',18000,'Opravy bytů v celém městě zlevní o 10 %.'],
  ['🎭','Kulturní centrum',24000,'Za návštěvu památek získáš o 25 % víc.']];
  const spots=()=>['lm_namesti','lm_zamek'].map(k=>LANDMARK_DEFS.find(x=>x.id===k));
- const site=i=>({lat:CITY_CENTER[0]+[.00068,-.0013,.0009][i],lng:CITY_CENTER[1]+[.0014,.0007,-.0025][i]});
+ const original=i=>({lat:CITY_CENTER[0]+[.00068,-.0013,.0009][i],lng:CITY_CENTER[1]+[.0014,.0007,-.0025][i]});
+ const project=i=>world.rozvoj?.[i]||{sum:0};
+ const validPoint=q=>Number.isFinite(q?.lat)&&Number.isFinite(q?.lng)&&haversine(q,{lat:CITY_CENTER[0],lng:CITY_CENTER[1]})<=2000;
+ const point=q=>({lat:q.lat,lng:q.lng});
+ const same=(a,b)=>a.lat===b.lat&&a.lng===b.lng;
+ function optionsFor(i,p){
+   const choices=[{...original(i),name:'Původní návrh',count:0}];
+   for(const q of Object.values(p.plans||{}))if(validPoint(q)&&!choices.some(v=>same(v,q)))choices.push({...point(q),name:q.name,count:0});
+   for(const v of Object.values(p.votes||{})){
+     const q=choices.find(q=>same(q,v));
+     if(q){q.count++;if(v.name===currentUser.name)q.mine=true}
+   }
+   return choices
+ }
+ function leading(i,p){
+   if(p.sum>0)return validPoint(p.location)?point(p.location):original(i);
+   return point(optionsFor(i,p).reduce((a,b)=>b.count>a.count?b:a))
+ }
+ const site=i=>leading(i,project(i));
+ function ballot(p,u,c){
+   const q=c.place;
+   if(p.sum>0||!validPoint(q))return {error:'Místo je uzamčené nebo mimo město.'};
+   const exists=optionsFor(c.i,p).some(v=>same(v,q));
+   if(!exists&&c.a!=='propose')return {error:'Návrh už není k dispozici.'};
+   if(!exists){
+     const plans=Object.values(p.plans||{});
+     if(plans.some(v=>v.name===u.name))return {error:'Vlastní místo už máš navržené. Můžeš změnit hlas.'};
+     p.plans=[...plans,{...point(q),name:u.name}];
+   }
+   p.votes=[...Object.values(p.votes||{}).filter(v=>v.name!==u.name),{...point(q),name:u.name}];
+   return {delta:0,message:'Hlas uložen. Do začátku stavby ho můžeš změnit.'}
+ }
+ function address(q){
+   let best=Infinity,house;
+   for(const p of Object.values(world.parcels||{})){
+     const d=haversine(q,p);
+     if(d<best){best=d;house=p}
+   }
+   return house&&best<400?escapeHtml(domLabel(house))+' · '+Math.round(best)+' m od stavby':'Poloha na mapě'
+ }
+ function impact(q){
+   const list=[];
+   for(const p of Object.values(world.parcels||{})){
+     const share=p.owners?.[currentUser.name];
+     if(!(share>0))continue;
+     const dist=haversine(p,q);
+     const value=dist<=300?spoctiCenuDomu(p)/park(p)*share/100*.05:0;
+     list.push({p,share,dist,value})
+   }
+   list.sort((a,b)=>a.dist-b.dist);
+   const inside=list.filter(x=>x.dist<=300);
+   return {list,inside,total:inside.reduce((n,x)=>n+x.value,0)}
+ }
+ function benefit(i,q){
+   if(i===1)return 'Oprava 10 bodů stavu · úspora '+money(REPAIR_COST_PER_POINT*inflationMult());
+   if(i===2){
+     const base=LANDMARK_REWARD*inflationMult()*eventMult('landmarkMult');
+     return 'Za odměněnou návštěvu dnes +'+money(Math.round(base*1.25)-Math.round(base))
+   }
+   const {list,inside,total}=impact(q);
+   if(!inside.length)return list.length?'Žádný tvůj dům v dosahu. Nejbližší je '+Math.ceil(list[0].dist)+' m daleko.':'Zatím tu nemáš žádný vlastnický podíl.';
+   return '<details><summary>📈 '+money(total).replace(/^/,'+')+' · domy v dosahu '+inside.length+'/'+list.length+'</summary><p>Odhad růstu hodnoty tvých podílů při dnešních cenách. Peníze se nepřičítají na účet.</p>'+inside.map(x=>'<div class="cityLine"><span>'+escapeHtml(domLabel(x.p))+' · '+Math.round(x.dist)+' m · '+x.share+' %</span><strong>+'+money(x.value)+'</strong></div>').join('')+'</details>'
+ }
+ function phase(i,n){
+   const r=n/projects[i][2];
+   return r>=1?[projects[i][0],'Hotovo']:r>=.75?['🏗️','Dokončování']:r>=.35?['🧱','Výstavba']:r>0?['🚧','Příprava']:['📍','Návrhy']
+ }
+ function development(){
+   return projects.map(([ico,name,cost,desc],i)=>{
+     const p=project(i),log=Object.values(p.log||{}),left=cost-p.sum,q=site(i),[symbol,status]=phase(i,p.sum);
+     const pct=Math.floor(100*p.sum/cost);
+     return block('<div class="cityLine"><h3>'+ico+' '+name+'</h3><span class="stage">'+symbol+' '+status+'</span></div>'+
+       '<p>'+desc+'</p><div class="benefit">'+benefit(i,q)+'</div>'+
+       btn('📍 '+address(q)+' ›','site',i,'mapLink')+
+       '<div class="cityLine"><b>'+money(p.sum)+' / '+money(cost)+'</b><strong>'+pct+' %</strong></div><progress value="'+p.sum+'" max="'+cost+'"></progress>'+
+       '<p>Tvůj vklad '+money(log.filter(x=>x.name===currentUser.name).reduce((a,x)=>a+x.amount,0))+' · Přispěvatelů '+new Set(log.map(x=>x.name)).size+'</p>'+
+       btn(i?'Mapa projektu':'Zobrazit dosah 300 m','site',i,'soft wide')+
+       (!p.sum?btn('Navrhnout místo a hlasovat','choose',i,'soft wide')+'<p>První příspěvek uzamkne vedoucí místo.</p>':'')+
+       (left?'<div class="mr">'+btn('Přidat '+money(Math.min(500,left)),'give',i)+(left>500?btn('Doplatit '+money(left),'finish',i,'soft'):'')+'</div>':'<strong>✓ Postaveno · bonus platí</strong>'))
+   }).join('')
+ }
+ function preview(i,choose){
+   const city=CITY.id,player=currentUser.name,dlg=document.createElement('dialog');
+   dlg.id='cityPreview';
+   const p=project(i),opts=optionsFor(i,p);
+   let q=site(i),custom=false;
+   dlg.innerHTML='<div class="cityLine"><b>'+projects[i][0]+' '+projects[i][1]+'</b><button aria-label="Zavřít mapu">×</button></div>'+
+   (choose?'<select aria-label="Návrhy umístění">'+opts.map((v,k)=>'<option value="'+k+'" '+(same(v,q)?'selected':'')+'>'+escapeHtml(String(v.name))+' · hlasů '+v.count+(v.mine?' · tvůj hlas':'')+(same(v,q)?' · vede':'')+'</option>').join('')+'<option value="-1" disabled>Vlastní návrh</option></select><p>Klepni na mapu pro vlastní návrh do 2 km od centra. Při shodě vede starší návrh.</p>':'')+
+   '<div class="cityMap"></div><p>'+(i?'Bonus platí v celém městě.':'Zelený kruh · 300 m &nbsp; 🟢 tvé domy v dosahu &nbsp; ⚪ ostatní tvé domy')+'</p><div class="where"></div><div class="benefit"></div><button class="wide"></button>';
+   document.body.append(dlg);dlg.showModal();
+   const m=L.map(dlg.querySelector('.cityMap'),{zoomSnap:.25,zoomControl:true,attributionControl:true});
+   const t=PODKLADY[podkladIndex]||PODKLADY[0];
+   const tiles=L.tileLayer(t.url,{subdomains:t.subdomains,maxZoom:t.maxZoom,attribution:t.attribution,updateWhenIdle:true}).addTo(m);
+   const fallback=L.layerGroup(),label=L.control({position:'topright'});
+   label.onAdd=()=>{const el=L.DomUtil.create('div');el.style.cssText='background:#171a21;color:white;padding:5px;border-radius:6px';el.textContent='Bez podkladu · body domů';return el};
+   function sketch(){
+     fallback.clearLayers();
+     const bounds=m.getBounds().pad(.1);
+     for(const h of Object.values(world.parcels||{})){
+       if(bounds.contains([h.lat,h.lng]))L.circleMarker(h,{radius:2,stroke:false,fillColor:'#aab9ce',fillOpacity:.48,interactive:false,pane:'tilePane',renderer:sketchRenderer}).addTo(fallback)
+     }
+   }
+   const sketchRenderer=L.canvas({pane:'tilePane'});
+   tiles.on('load',()=>{
+     if(!dlg.open)return;
+     if(!Array.from(tiles.getContainer().querySelectorAll('img')).some(im=>im.naturalWidth)){
+       if(!m.hasLayer(fallback)){fallback.addTo(m);label.addTo(m);m.on('moveend',sketch)}
+       sketch()
+     }else if(m.hasLayer(fallback)){m.off('moveend',sketch);fallback.remove();label.remove()}
+   });
+   const group=L.layerGroup().addTo(m),select=dlg.querySelector('select'),ok=dlg.querySelector('.wide');
+   function draw(center){
+     group.clearLayers();
+     const bounds=L.latLng(q.lat,q.lng).toBounds(i?750:650);
+     if(center)m.fitBounds(bounds,{animate:false});
+     if(!i){
+       L.circle(q,{radius:300,color:'#15803d',weight:2,fillColor:'#4ade80',fillOpacity:.2,interactive:false}).addTo(group);
+       for(const x of impact(q).list)L.circleMarker(x.p,{radius:6,color:'#17212e',weight:2,fillColor:x.dist<=300?'#4ade80':'#fff',fillOpacity:1}).bindTooltip(escapeHtml(domLabel(x.p))+' · '+Math.ceil(x.dist)+' m').addTo(group)
+     }
+     L.marker(q,{interactive:false,icon:L.divIcon({className:'mestobod cityPin',html:projects[i][0],iconSize:[34,34],iconAnchor:[17,48]})}).addTo(group);
+     dlg.querySelector('.where').innerHTML=address(q)+'<br>'+q.lat.toFixed(5)+'° N · '+q.lng.toFixed(5)+'° E';
+     dlg.querySelector('.benefit').innerHTML=benefit(i,q);
+     ok.disabled=choose&&!validPoint(q);
+     ok.textContent=!choose?'Zpět k projektu':ok.disabled?'Vyber místo blíž k centru':custom?'Navrhnout a hlasovat':'Hlasovat pro toto místo'
+   }
+   if(choose){
+     select.onchange=()=>{custom=false;q=point(opts[+select.value]);draw(true)};
+     m.on('click',e=>{q={lat:+e.latlng.lat.toFixed(5),lng:+e.latlng.lng.toFixed(5)};custom=true;select.value='-1';draw(false)})
+   }
+   dlg.querySelector('button').onclick=()=>dlg.close();
+   dlg.onclose=()=>{m.remove();dlg.remove()};
+   ok.onclick=()=>{
+     dlg.close();
+     if(!choose||city!==CITY.id||player!==currentUser?.name||busy)return;
+     const a=custom?'propose':'vote';
+     if(CitySync.active)return online(a,i,q);
+     world.rozvoj??={};
+     const result=ballot(world.rozvoj[i]??={sum:0,log:[]},user(),{i,a,place:q});
+     if(result.error)notice=result.error;else save(result.message);
+     render()
+   };
+   draw(true)
+ }
+
  const done=i=>world?.rozvoj?.[i]?.sum>=projects[i][2];
  function park(p){return done(0)&&haversine(p,site(0))<=300?1.05:1}
  const missions=[
@@ -1969,22 +2152,15 @@ const Mesto=(()=>{
    if(!map||!currentUser)return;
    const sig=CITY.id+JSON.stringify(world.rozvoj);
    if(sig===signature&&layer&&map.hasLayer(layer))return;
-   signature=sig;
+   signature=sig;_cenyPamet.clear();
    if(layer)layer.remove();
    layer=L.layerGroup().addTo(map);
    projects.forEach(([ico,name,cost],i)=>{
      const n=world.rozvoj?.[i]?.sum||0;
-     if(!n)return;
-     const m=L.marker(site(i),{icon:L.divIcon({className:'mestobod',html:done(i)?'<img width="42" src="'+artURL("e"+i)+'">':'🏗️<small>'+Math.floor(100*n/cost)+'%</small>',iconSize:[44,44]})}).addTo(layer);
-     m.bindTooltip(name).on('click',()=>open(0));
+     if(!n&&!world.rozvoj?.[i]?.votes)return;
+     const m=L.marker(site(i),{icon:L.divIcon({className:'mestobod',html:phase(i,n)[0]+(done(i)?'':'<small>'+Math.floor(100*n/cost)+'%</small>'),iconSize:[44,44]})}).addTo(layer);
+     m.bindTooltip(name+' · '+phase(i,n)[1]).on('click',()=>{open(0);if(box?.open){const el=box.querySelectorAll('article')[i];box.scrollTop=el.offsetTop-box.querySelector('header').offsetHeight-8}});
    })
- }
- function development(){
-   return '<p>Přispívají všichni hráči tohoto místního světa. Po dokončení získají bonus všichni.</p>'+projects.map(([ico,name,cost,desc],i)=>{
-     const p=world.rozvoj?.[i]||{sum:0,log:[]},left=cost-p.sum;
-     return block(`<h3>${name}</h3><p>${desc}</p><progress value="${p.sum}" max="${cost}"></progress><b>${money(p.sum)} / ${money(cost)}</b><p>Tvůj vklad ${money(p.log.filter(x=>x.name===currentUser.name).reduce((a,x)=>a+x.amount,0))} · ${new Set(p.log.map(x=>x.name)).size} přispěvatelů</p>`+
-     (left?'<div class="mr">'+btn('Přidat '+money(Math.min(500,left)),'give',i)+(left>500?btn('Doplatit '+money(left),'finish',i,'soft'):'')+'</div>':'<strong>✓ Postaveno · bonus platí</strong>')+btn('Na mapě','site',i,'link'));
-   }).join('')
  }
  function pay(n){if(!Number.isFinite(n)||n<=0||user().balance<n){notice='Na to teď nemáš dost peněz.';return false}user().balance-=n;return true}
  function contribute(i,full){
@@ -1994,7 +2170,7 @@ const Mesto=(()=>{
    const amount=full?left:Math.min(500,left);
    if(full&&!confirm('Přispět na projekt „'+projects[i][1]+'“ částkou '+money(amount)+'?'))return;
    if(!pay(amount))return;
-   p.sum+=amount;p.log.push({name:currentUser.name,amount});
+   p.location=leading(i,p);p.sum+=amount;p.log=Object.values(p.log||{});p.log.push({name:currentUser.name,amount});
    if(done(i))addNews('city','Slavnostní otevření · '+projects[i][1]);
    save('Příspěvek uložen.');
  }
@@ -2072,10 +2248,16 @@ let busy=false;
  function repaint(){if(box?.open&&currentUser&&world.users?.[currentUser.name])render()}
  function perform(w,u,d,c){
    const {a,i}=c,fail=error=>({error});
+   if(a==='vote'||a==='propose'){
+     w.rozvoj??={};
+     return ballot(w.rozvoj[i]??={sum:0,log:[]},u,c)
+   }
    if(a==='give'||a==='finish'){
      const target=projects[i][2];
      w.rozvoj??={};
      const p=w.rozvoj[i]??={sum:0,log:[]};
+     if(!same(leading(i,p),c.place))return fail('Změnilo se vítězné místo. Zkontroluj mapu.');
+     p.location=c.place;
      const amount=Math.min(target-p.sum,c.max);
      if(!(amount>0))return fail('Projekt je už dokončený.');
      p.sum+=amount;p.log=Object.values(p.log||{});
@@ -2104,8 +2286,8 @@ let busy=false;
    const delta=++d.steps[j]===2?m[2]:0;
    return {delta,message:delta?'Mise splněna! +'+money(delta):'Správně, další zastávka čeká.'}
  }
- async function online(a,i){
-   const c={a,i};
+ async function online(a,i,place=(a==='give'||a==='finish')?site(i):null){
+   const c={a,i,place};
    if(a==='give'||a==='finish'){
      const left=projects[i][2]-(world.rozvoj?.[i]?.sum||0);
      c.max=a==='give'?Math.min(left,500):left;
@@ -2131,12 +2313,16 @@ let busy=false;
 
  function click(a,i){
    if(busy)return;
+   if((a==='give'||a==='finish')&&!project(i).sum){
+     const q=site(i);
+     if(!confirm(projects[i][1]+' · '+q.lat.toFixed(5)+'° N, '+q.lng.toFixed(5)+'° E\nPrvní příspěvek uzamkne toto místo a ukončí hlasování. Pokračovat?'))return;
+   }
    if(CitySync.active&&(["give","finish","collect","answer","apply"].includes(a)||(a==="buy"&&confirmBuy===i)))return online(a,i);
    notice='';
    if(a!=='buy')confirmBuy=-1;
    if(a==='close'){box.close();return}
    if(a==='tab'){page=i;draft=null;box.scrollTop=0}
-   if(a==='site')return focus(site(i));
+   if(a==='site'||a==='choose')return preview(i,a==='choose');
    if(a==='spot')return focus(spots()[i]);
    if(a==='move'&&demo){gps={...spots()[i],accuracy:1,time:Date.now()};playerPos=gps;updatePlayerMarker(gps,1)}
    if(a==='give'||a==='finish')contribute(i,a==='finish');
@@ -2174,7 +2360,6 @@ let busy=false;
    if(busy)box.querySelectorAll('button,select').forEach(el=>{if(el.dataset.act!=='close')el.disabled=true});
    box.scrollTop=scroll;
    box.querySelectorAll('article').forEach((el,i)=>{
-     if(page===0)el.insertAdjacentHTML('afterbegin','<img class="publicArt" alt="" src="'+artURL("e"+i)+'">')
      if(page===1&&CITY.id==='bucovice')el.insertAdjacentHTML('afterbegin','<div class="photoStrip mission'+i+'"><small>Mise 0'+(i+1)+'</small></div>')
      if(page===3&&!el.querySelector('img'))el.insertAdjacentHTML('afterbegin','<div class="photoStrip sealed" ><small>Neobjeveno</small></div>')
    });
@@ -2415,7 +2600,7 @@ function modalConfirmCancel(){
 
 // Verze a čas sestavení — ať je vždycky poznat, jestli appka běží na aktuálním kódu.
 // Když po nahrání nové verze vidíš staré datum, appka servíruje starý soubor (cache/GitHub).
-const APP_VERSION = '22.8';
+const APP_VERSION = '22.9';
 const APP_BUILD = '02.12.2026 05:00';
 
 const STORAGE_KEY_LEGACY = 'bucovice_landlord_v9';   // původní klíč Bučovic — zachováme, ať nikdo nepřijde o rozehranou hru
@@ -23024,6 +23209,10 @@ function zkontrolujDataZmen(){
 }
 
 const ZMENY = [
+  { verze:'22.9', datum:'2026-12-23', body:[
+    ['novinka','Město · Na mapě uvidíš dosah parku a odhad růstu hodnoty vlastních podílů.'],
+    ['novinka','Před prvním příspěvkem lze navrhovat místa a hlasovat. První příspěvek uzamkne vítězné místo.']
+  ]},
   { verze:'22.8', datum:'2026-12-23', body:[
     ['novinka','V dolní liště otevři Město. Můžeš přispět na park, dílnu a kulturní centrum.'],
     ['novinka','V Bučovicích čekají dvě GPS mise mezi zámkem a náměstím a album s odkazy na historické pohlednice.'],
